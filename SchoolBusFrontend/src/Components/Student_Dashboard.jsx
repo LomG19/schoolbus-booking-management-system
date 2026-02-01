@@ -45,7 +45,7 @@ const Student_Dashboard = () => {
         <Layout>
             {/* HEADER */}
             <div className="mb-8">
-                <h1 className="text-3xl font-bold text-gray-800">Hello, {displayName}! 👋</h1>
+                <h1 className="text-3xl font-bold text-gray-800">Hello, {displayName}!</h1>
                 <p className="text-gray-500 mt-1">Ready for your journey?</p>
             </div>
 

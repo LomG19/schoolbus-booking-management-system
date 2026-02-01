@@ -2,23 +2,16 @@ import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import Layout from './Layout';
-import { MapPin, Trash2, Save, RefreshCw, Plus, X, Search, ChevronLeft, ChevronRight, PlusCircle, Check } from 'lucide-react'; // Added Chevrons
+import { MapPin, Trash2, Save, RefreshCw, Plus, X, Search, ChevronLeft, ChevronRight, PlusCircle, Check, Trash2Icon } from 'lucide-react';
 
 const Admin_Locations = () => {
-    // --- STATE ---
     const [allLocations, setAllLocations] = useState([]);
     const [loading, setLoading] = useState(true); 
     const [saving, setSaving] = useState(false);
     const [showForm, setShowForm] = useState(false);
-    
-    // 🔍 SEARCH STATE
     const [searchTerm, setSearchTerm] = useState("");
-
-    // 📄 PAGINATION STATE
     const [currentPage, setCurrentPage] = useState(0);
-    const pageSize = 5; // Items per page
-
-    // The 5 Horizontal Textboxes
+    const pageSize = 5;
     const [inputs, setInputs] = useState({
         PROVINCE: '',
         DISTRICT: '',
@@ -27,7 +20,6 @@ const Admin_Locations = () => {
         VILLAGE: ''
     });
 
-    // --- 1. FETCH DATA ---
     const fetchData = async () => {
         try {
             const token = localStorage.getItem("token");
@@ -44,11 +36,8 @@ const Admin_Locations = () => {
     };
 
     useEffect(() => { fetchData(); }, []);
-
-    // Reset page to 0 if search changes
     useEffect(() => { setCurrentPage(0); }, [searchTerm]);
 
-    // --- 2. WATERFALL SAVE LOGIC ---
     const handleSaveChain = async (e) => {
         e.preventDefault();
         const levels = ['PROVINCE', 'DISTRICT', 'SECTOR', 'CELL', 'VILLAGE'];
@@ -87,13 +76,13 @@ const Admin_Locations = () => {
                     currentList.push(newLocation); 
                 }
             }
-            toast.success("Location Chain Saved! 📍");
+            toast.success("Location Saved!");
             setInputs({ PROVINCE: '', DISTRICT: '', SECTOR: '', CELL: '', VILLAGE: '' }); 
             setShowForm(false); 
             fetchData(); 
         } catch (error) {
             console.error(error);
-            toast.error("Error saving chain.");
+            toast.error("Failed adding the location.");
         } finally {
             setSaving(false);
         }
@@ -110,17 +99,14 @@ const Admin_Locations = () => {
             toast.success("Deleted.");
         } catch (error) {
             console.error(error);
-            toast.error("Cannot delete. It likely has children.");
+            toast.error("Cannot delete.");
         }
     };
 
-    // --- 3. CLEAN TABLE LOGIC (With Search Filter) ---
     const tableData = useMemo(() => {
-        // A. Filter to Leaf Nodes first
         const parentIds = new Set(allLocations.map(l => l.parentLocation?.id).filter(id => id));
         const leafNodes = allLocations.filter(loc => !parentIds.has(loc.id));
 
-        // B. Flatten Data
         const flattenedRows = leafNodes.map(loc => {
             const row = { id: loc.id, province: '-', district: '-', sector: '-', cell: '-', village: '-' };
             let current = loc;
@@ -138,7 +124,6 @@ const Admin_Locations = () => {
             return row;
         });
 
-        // C. Apply Search Filter
         if (!searchTerm) return flattenedRows;
 
         return flattenedRows.filter(row => 
@@ -151,7 +136,6 @@ const Admin_Locations = () => {
 
     }, [allLocations, searchTerm]);
 
-    // --- 4. PAGINATION SLICING ---
     const totalPages = Math.ceil(tableData.length / pageSize);
     const paginatedData = tableData.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 
@@ -163,18 +147,16 @@ const Admin_Locations = () => {
 
     return (
         <Layout>
-            {/* --- HEADER & ACTIONS --- */}
             <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-3">
                         <MapPin className="text-violet-600" size={32} /> 
                         Manage Locations
                     </h1>
-                    <p className="text-gray-500 mt-2">Create and manage your route hierarchy.</p>
+                    <p className="text-gray-500 mt-2">Create and manage your locations.</p>
                 </div>
                 
                 <div className="flex gap-3 w-full md:w-auto">
-                    {/* 🔍 SEARCH BAR */}
                     <div className="relative flex-1 md:w-64">
                         <Search className="absolute left-3 top-3 text-gray-400" size={20} />
                         <input 
@@ -198,7 +180,6 @@ const Admin_Locations = () => {
                 </div>
             </div>
 
-            {/* --- FORM --- */}
             {showForm && (
                 <div className="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 mb-10 animate-fade-in-down">
                     <div className="mb-6 pb-4 border-b border-gray-100">
@@ -235,7 +216,6 @@ const Admin_Locations = () => {
                 </div>
             )}
 
-            {/* --- TABLE --- */}
             <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left whitespace-nowrap">
@@ -261,7 +241,7 @@ const Admin_Locations = () => {
                                         <td className="p-6 text-right">
                                             <button 
                                                 onClick={() => handleDelete(row.id)} 
-                                                className="text-red-400 hover:text-red-600 bg-red-50 p-2 rounded-lg transition-all"
+                                                className="text-red-400 hover:text-red-600 p-2 rounded-lg transition-all"
                                                 title="Delete Location"
                                             >
                                                 <Trash2 size={18} />
@@ -283,7 +263,6 @@ const Admin_Locations = () => {
                     </table>
                 </div>
 
-                {/* --- 📄 PAGINATION FOOTER --- */}
                 <div className="p-6 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
                     <p className="text-sm text-gray-500 font-medium">
                         Page <span className="font-bold text-gray-800">{currentPage + 1}</span> of {totalPages || 1}
@@ -292,14 +271,14 @@ const Admin_Locations = () => {
                         <button 
                             disabled={currentPage === 0}
                             onClick={() => handlePageChange(currentPage - 1)}
-                            className="p-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-violet-200 disabled:opacity-50 disabled:cursor-not-allowed text-gray-600 transition-all shadow-sm"
+                            className="p-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-violet-600 disabled:opacity-50 disabled:cursor-not-allowed text-gray-600 transition-all shadow-sm"
                         >
                             <ChevronLeft size={20} />
                         </button>
                         <button 
                             disabled={currentPage >= totalPages - 1}
                             onClick={() => handlePageChange(currentPage + 1)}
-                            className="p-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-violet-200 disabled:opacity-50 disabled:cursor-not-allowed text-gray-600 transition-all shadow-sm"
+                            className="p-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-violet-600 disabled:opacity-50 disabled:cursor-not-allowed text-gray-600 transition-all shadow-sm"
                         >
                             <ChevronRight size={20} />
                         </button>

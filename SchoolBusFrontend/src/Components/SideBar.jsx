@@ -1,38 +1,39 @@
 import React from 'react';
-import { Home, Users, Bus, MapPin, LogOut, ChevronRight, LayoutDashboard, Ticket } from 'lucide-react';
-import { Link, useLocation, } from 'react-router-dom';
+import { Home, Users, Bus, MapPin, LogOut, ChevronRight, LayoutDashboard, Ticket, Calendar } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 
 const Sidebar = ({ isOpen }) => {
     const location = useLocation();
     
-    
-    // Get Role (Handle "ROLE_Admin" or "Admin" inconsistencies)
     const rawRole = localStorage.getItem("role");
     const role = (rawRole === 'Admin' || rawRole === 'ROLE_Admin') ? 'Admin' : 'Student';
 
-    // ✅ FIX: Force a hard reload
-const handleLogout = () => {
-    if(window.confirm("Are you sure you want to log out?")) {
-        localStorage.clear();
-        window.location.href = '/'; // This clears memory and stops the loop
-    }
-};
+    const handleLogout = () => {
+        if(window.confirm("Are you sure you want to log out?")) {
+            localStorage.clear();
+            window.location.href = '/'; 
+        }
+    };
 
-    // 1. DEFINE MENUS SEPARATELY (Cleaner!)
     const studentMenu = [
         { icon: Home, label: 'Dashboard', path: '/Student_Dashboard' },
         { icon: Ticket, label: 'My Tickets', path: '/bookings' },
         { icon: MapPin, label: 'Book Ride', path: '/book' },
+        { icon: Calendar, label: 'School Events', path: '/Student_Dashboard/events' }, 
     ];
 
     const adminMenu = [
-        { icon: LayoutDashboard, label: 'Overview', path: '/Admin_Dashboard' }, // Admin Dashboard
+        { icon: LayoutDashboard, label: 'Overview', path: '/Admin_Dashboard' },
+        
+        // ✅ ADDED THIS MISSING LINK
+        { icon: Ticket, label: 'All Bookings', path: '/Admin_Dashboard/bookings' },
+        
         { icon: Bus, label: 'Manage Buses', path: '/Admin_Dashboard/buses' },
         { icon: MapPin, label: 'Locations', path: '/Admin_Dashboard/locations' },
-        {icon: Users, label: 'Users', path: '/Admin_Dashboard/users' },
+        { icon: Users, label: 'Users', path: '/Admin_Dashboard/users' },
+        { icon: Calendar, label: 'Manage Events', path: '/Admin_Dashboard/events' }, 
     ];
 
-    // 2. PICK THE RIGHT MENU AUTOMATICALLY
     const menuItems = role === 'Admin' ? adminMenu : studentMenu;
 
     return (
@@ -46,7 +47,6 @@ const handleLogout = () => {
         >
             <div className="flex flex-col h-full p-4 gap-2">
                 
-                {/* ROLE BADGE (Optional Visual Helper) */}
                 {isOpen && (
                     <div className={`px-3 py-1 text-xs font-bold uppercase rounded-full mb-2 w-fit
                         ${role === 'Admin' ? 'bg-orange-100 text-orange-600' : 'bg-violet-100 text-violet-600'}`}>

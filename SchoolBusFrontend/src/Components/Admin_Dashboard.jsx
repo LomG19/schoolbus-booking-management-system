@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom'; // 1. Import Navigation Hook
+import { useNavigate } from 'react-router-dom'; 
 import axios from 'axios';
 import Layout from './Layout';
 import { Users, Bus, MapPin, Calendar, Trash2 } from 'lucide-react';
 
 const Admin_Dashboard = () => {
-    const navigate = useNavigate(); // 2. Initialize Hook
+    const navigate = useNavigate();
 
     // Stats State
     const [stats, setStats] = useState({ users: 0, bookings: 0, buses: 0, locations: 0 });
@@ -55,7 +55,7 @@ const Admin_Dashboard = () => {
         fetchAdminData();
     }, []);
 
-    // --- 3. DELETE FUNCTION (Actually deletes from DB) ---
+    // --- DELETE FUNCTION ---
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to cancel this booking?")) return;
         
@@ -84,7 +84,7 @@ const Admin_Dashboard = () => {
             {/* STATS ROW */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                 
-                {/* 4. Users Card -> LINKS TO /Admin_Dashboard/users */}
+                {/* Users Card */}
                 <div 
                     onClick={() => navigate('/Admin_Dashboard/users')}
                     className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all hover:scale-[1.02] hover:shadow-md cursor-pointer"
@@ -98,8 +98,11 @@ const Admin_Dashboard = () => {
                     </div>
                 </div>
 
-                {/* Bookings Card -> NOT Clickable (No Route exists in App.js) */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                {/* ✅ BOOKINGS CARD IS NOW CLICKABLE */}
+                <div 
+                    onClick={() => navigate('/Admin_Dashboard/bookings')}
+                    className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all hover:scale-[1.02] hover:shadow-md cursor-pointer"
+                >
                     <div className="p-4 rounded-xl bg-violet-100 text-violet-600">
                         <Calendar size={24} />
                     </div>
@@ -109,7 +112,7 @@ const Admin_Dashboard = () => {
                     </div>
                 </div>
 
-                {/* 5. Buses Card -> LINKS TO /Admin_Dashboard/buses */}
+                {/* Buses Card */}
                 <div 
                     onClick={() => navigate('/Admin_Dashboard/buses')}
                     className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all hover:scale-[1.02] hover:shadow-md cursor-pointer"
@@ -123,7 +126,7 @@ const Admin_Dashboard = () => {
                     </div>
                 </div>
 
-                {/* 6. Locations Card -> LINKS TO /Admin_Dashboard/locations */}
+                {/* Locations Card */}
                 <div 
                     onClick={() => navigate('/Admin_Dashboard/locations')}
                     className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 transition-all hover:scale-[1.02] hover:shadow-md cursor-pointer"
@@ -133,7 +136,7 @@ const Admin_Dashboard = () => {
                     </div>
                     <div>
                         <h3 className="text-2xl font-bold text-gray-800">{loading ? "..." : stats.locations}</h3>
-                        <p className="text-gray-500 text-sm">Locations (Villages)</p>
+                        <p className="text-gray-500 text-sm">Locations</p>
                     </div>
                 </div>
 
@@ -172,7 +175,6 @@ const Admin_Dashboard = () => {
                                             </span>
                                         </td>
                                         <td className="py-4 text-right">
-                                            {/* 7. Delete Button Connected */}
                                             <button 
                                                 onClick={() => handleDelete(b.id)}
                                                 className="text-gray-400 hover:text-red-500 transition-colors p-2 rounded-lg hover:bg-red-50"

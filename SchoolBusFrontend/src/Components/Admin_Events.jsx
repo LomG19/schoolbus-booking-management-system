@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import Layout from '../Components/Layout';
-import { Calendar, Trash2, Search, PlusCircle, X, Check, RefreshCw, ChevronLeft, ChevronRight, Pencil, Clock } from 'lucide-react';
+import { Calendar, Trash2, Search, PlusCircle, X, Check, RefreshCw, ChevronLeft, ChevronRight, Pencil, Clock, XCircle } from 'lucide-react';
 
 const Admin_Events = () => {
     // --- STATE ---

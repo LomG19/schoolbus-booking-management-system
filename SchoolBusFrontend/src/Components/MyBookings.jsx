@@ -63,7 +63,7 @@ const MyBookings = () => {
                 <div>
                     <h2 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
                         <Calendar className="text-violet-600" size={32} /> 
-                        My Tickets 🎫
+                        My Tickets
                     </h2>
                 </div>
 

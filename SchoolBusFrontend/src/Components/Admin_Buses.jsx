@@ -2,18 +2,22 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import Layout from './Layout';
-// Find this line at the top and add 'X'
-import { Bus, Trash2, Plus, Search, MapPin, X } from 'lucide-react';
+// ✅ ADDED ChevronLeft and ChevronRight
+import { Bus, Trash2, Plus, Search, MapPin, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const Admin_Buses = () => {
     // --- STATE ---
     const [buses, setBuses] = useState([]);
     const [locations, setLocations] = useState([]);
-    const [loading, setLoading] = useState(true); // Declared ONCE
+    const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
     
     // Search State
     const [searchTerm, setSearchTerm] = useState("");
+
+    // ✅ PAGINATION STATE
+    const [currentPage, setCurrentPage] = useState(0);
+    const pageSize = 5; // How many buses per page?
 
     const [formData, setFormData] = useState({
         plateNumber: '',
@@ -39,7 +43,7 @@ const Admin_Buses = () => {
             setBuses(busList);
             setLocations(locList);
         } catch (error) {
-            console.error(error); // Logs error to fix red line
+            console.error(error);
             toast.error("Failed to load data");
         } finally {
             setLoading(false);
@@ -48,12 +52,27 @@ const Admin_Buses = () => {
 
     useEffect(() => { fetchData(); }, []);
 
-    // --- SEARCH LOGIC ---
+    // --- SEARCH & PAGINATION LOGIC ---
+    
+    // 1. Filter first
     const filteredBuses = buses.filter(bus => 
         bus.plateNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
         bus.driverName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (bus.location && bus.location.name.toLowerCase().includes(searchTerm.toLowerCase()))
     );
+
+    // 2. Reset page to 0 if search changes
+    useEffect(() => { setCurrentPage(0); }, [searchTerm]);
+
+    // 3. Slice for Pagination
+    const totalPages = Math.ceil(filteredBuses.length / pageSize);
+    const paginatedBuses = filteredBuses.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+
+    const handlePageChange = (newPage) => {
+        if (newPage >= 0 && newPage < totalPages) {
+            setCurrentPage(newPage);
+        }
+    };
 
     // --- HANDLERS ---
     const handleInputChange = (e) => {
@@ -64,9 +83,9 @@ const Admin_Buses = () => {
         e.preventDefault();
         try {
             const phoneRegex = /^07[0-9]{8}$/; 
-        if (!phoneRegex.test(formData.driverPhone)) {
-            return toast.error("Phone number must be 10 digits and start with 07");
-        }
+            if (!phoneRegex.test(formData.driverPhone)) {
+                return toast.error("Phone number must be 10 digits and start with 07");
+            }
             const token = localStorage.getItem("token");
             const payload = {
                 plateNumber: formData.plateNumber,
@@ -84,7 +103,7 @@ const Admin_Buses = () => {
             setFormData({ plateNumber: '', driverName: '', driverPhone: '', locationId: '' });
             fetchData();
         } catch (error) {
-            console.error(error); // Logs error
+            console.error(error);
             toast.error("Failed to add bus");
         }
     };
@@ -99,7 +118,7 @@ const Admin_Buses = () => {
             setBuses(buses.filter(b => b.id !== id));
             toast.success("Bus Deleted");
         } catch (error) {
-            console.error(error); // Logs error
+            console.error(error);
             toast.error("Delete failed");
         }
     };
@@ -129,18 +148,18 @@ const Admin_Buses = () => {
                     </div>
 
                     <button 
-    onClick={() => setShowForm(!showForm)}
-    className={`
-        px-5 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg transition-all
-        ${showForm ? 'bg-red-50 text-red-500 border border-red-100' : 'bg-violet-600 text-white hover:bg-violet-700'}
-    `}
->
-    {showForm ? (
-        <><X size={20} /> Cancel</>
-    ) : (
-        <><Plus size={20} /> <span className="hidden md:inline">Add Bus</span></>
-    )}
-</button>
+                        onClick={() => setShowForm(!showForm)}
+                        className={`
+                            px-5 py-3 rounded-xl font-bold flex items-center gap-2 shadow-lg transition-all
+                            ${showForm ? 'bg-red-50 text-red-500 border border-red-100' : 'bg-violet-600 text-white hover:bg-violet-700'}
+                        `}
+                    >
+                        {showForm ? (
+                            <><X size={20} /> Cancel</>
+                        ) : (
+                            <><Plus size={20} /> <span className="hidden md:inline">Add Bus</span></>
+                        )}
+                    </button>
                 </div>
             </div>
 
@@ -170,17 +189,18 @@ const Admin_Buses = () => {
             {/* TABLE */}
             <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 <table className="w-full text-left border-collapse">
-                    <thead className="bg-gray-50 text-gray-500 text-xs uppercase font-bold tracking-wider">
+                    <thead className="bg-violet-600 text-gray-100 text-xs uppercase font-bold tracking-wider">
                         <tr>
-                            <th className="p-6">Vehicle Info</th>
+                            <th className="p-6">Plate Number</th>
                             <th className="p-6">Driver</th>
                             <th className="p-6">Current Location</th>
                             <th className="p-6 text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 text-sm">
-                        {filteredBuses.length > 0 ? (
-                            filteredBuses.map(bus => (
+                        {/* ✅ CHANGED: Map over 'paginatedBuses' instead of 'filteredBuses' */}
+                        {paginatedBuses.length > 0 ? (
+                            paginatedBuses.map(bus => (
                                 <tr key={bus.id} className="hover:bg-gray-50 transition-colors">
                                     <td className="p-6">
                                         <div className="flex items-center gap-3">
@@ -216,6 +236,30 @@ const Admin_Buses = () => {
                         )}
                     </tbody>
                 </table>
+
+                {/* ✅ PAGINATION FOOTER */}
+                <div className="p-6 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
+                    <p className="text-sm text-gray-500 font-medium">
+                        Page <span className="font-bold text-gray-800">{currentPage + 1}</span> of {totalPages || 1}
+                    </p>
+                    <div className="flex gap-2">
+                        <button 
+                            disabled={currentPage === 0}
+                            onClick={() => handlePageChange(currentPage - 1)}
+                            className="p-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-violet-600 disabled:opacity-50 disabled:cursor-not-allowed text-gray-600 transition-all shadow-sm"
+                        >
+                            <ChevronLeft size={20} />
+                        </button>
+                        <button 
+                            disabled={currentPage >= totalPages - 1}
+                            onClick={() => handlePageChange(currentPage + 1)}
+                            className="p-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-violet-600 disabled:opacity-50 disabled:cursor-not-allowed text-gray-600 transition-all shadow-sm"
+                        >
+                            <ChevronRight size={20} />
+                        </button>
+                    </div>
+                </div>
+
             </div>
         </Layout>
     );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart } from 'lucide-react';
+import { Heart, Phone } from 'lucide-react';
 
 const Footer = () => {
     return (
@@ -13,9 +13,9 @@ const Footer = () => {
 
                 {/* Credits */}
                 <div className="flex items-center gap-1 text-sm text-gray-400">
-                    <span>Built with</span>
-                    <Heart size={16} className="text-red-400 fill-red-400" />
-                    <span>for the Final Exam</span>
+                    <span>Tel:</span>
+                    <Phone size={16} className="text-gray-400" />
+                    <span> +250 780 288 517</span>
                 </div>
 
                 {/* Links (Optional) */}

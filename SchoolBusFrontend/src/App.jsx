@@ -13,11 +13,11 @@ import ProtectedRoute from './Components/ProtectedRoute';
 import Admin_Buses from './Components/Admin_buses';
 import Admin_Locations from './Components/Admin_Locations';
 import Admin_Users from './Components/Admin_Users';
-
-
-// ✅ CORRECTED IMPORTS (Pointing to Components folder)
 import Admin_Events from './Components/Admin_Events';
 import SchoolEvent from './Components/SchoolEvent';
+
+// ✅ ADDED THIS IMPORT
+import Admin_Bookings from './Components/Admin_Bookings';
 
 function App() {
   const token = localStorage.getItem("token");
@@ -68,8 +68,6 @@ function App() {
                 </ProtectedRoute>
             } 
           />
-          
-          {/* ✅ NEW STUDENT EVENT ROUTE */}
           <Route 
             path="/Student_Dashboard/events" 
             element={
@@ -90,7 +88,17 @@ function App() {
                 </ProtectedRoute>
             } 
           />
-          
+
+          {/* ✅ ADDED THIS ROUTE FOR BOOKINGS */}
+          <Route 
+            path="/Admin_Dashboard/bookings" 
+            element={
+                <ProtectedRoute allowedRoles={['ADMIN', 'ROLE_ADMIN']}>
+                    <Admin_Bookings />
+                </ProtectedRoute>
+            } 
+          />
+
           <Route 
             path="/Admin_Dashboard/buses" 
             element={
@@ -115,8 +123,6 @@ function App() {
                 </ProtectedRoute>
             } 
           />
-
-          {/* ✅ NEW ADMIN EVENT ROUTE (Matches your pattern) */}
           <Route 
             path="/Admin_Dashboard/events" 
             element={
